@@ -3,9 +3,9 @@ package com.garage.controller;
 import com.garage.facade.VehiculoFacade;
 import com.garage.model.Vehiculo;
 
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.*;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
