@@ -7,7 +7,7 @@ El sistema está hecho con **Jakarta EE**, **JSP**, **Servlets**, y **JDBC**, de
 
 ---
 
-## 🛠️ Tecnologías utilizadas
+## Tecnologías utilizadas
 
 - **Java SE 11+**
 - **Jakarta EE 9**
@@ -191,7 +191,7 @@ Y debe aparecer en consola el mensaje: "¡Atención! Se ha registrado un Ferrari
 - Las reglas están documentadas dentro de `VehiculoFacade` en los métodos correspondientes.  .
 
 
-## 💡 Autor
+## Autor
 **Sergio Luna**  
 Estudiante de Tecnologia en Desarrollo de Sistemas Informaticos
 UTS – 2025
