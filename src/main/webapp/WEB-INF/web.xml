@@ -6,9 +6,9 @@
          version="5.0">
 
     <!-- Página que se carga al iniciar el proyecto -->
-<welcome-file-list>
-    <welcome-file>vehiculos</welcome-file>
-</welcome-file-list>
+        <welcome-file-list>
+            <welcome-file>vehiculos</welcome-file>
+        </welcome-file-list>
 
 
 </web-app>

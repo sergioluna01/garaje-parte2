@@ -11,8 +11,18 @@
 <h2>Gestión de Vehículos</h2>
 
 <!-- Mostrar mensajes de error -->
+<!-- ✅ NUEVO: Mostrar mensajes de éxito -->
+<c:if test="${not empty mensajeExito}">
+    <div class="alert alert-success">
+        ${mensajeExito}
+    </div>
+</c:if>
+
+<!-- Mostrar mensajes de error -->
 <c:if test="${not empty error}">
-    <p style="color:red;">${error}</p>
+    <div class="alert alert-danger">
+        ${error}
+    </div>
 </c:if>
 
 <!-- Formulario para agregar vehículo -->
