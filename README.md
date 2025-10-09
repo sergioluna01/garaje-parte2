@@ -184,12 +184,15 @@ ENTONCES el sistema debe registrar el vehículo normalmente
 Y debe aparecer en consola el mensaje: "¡Atención! Se ha registrado un Ferrari"
 
 ```
+## Diagrama UML
+
+
 
 ## Documentación en código
 
 - Todas las clases (`Vehiculo`, `VehiculoDAO`, `VehiculoFacade`, `VehiculoServlet`) tienen comentarios de clase y de método.  
 - Las reglas están documentadas dentro de `VehiculoFacade` en los métodos correspondientes.  .
-
+<img width="2887" height="2765" alt="diagrama uml garage 2" src="https://github.com/user-attachments/assets/85c82391-61f7-4b12-993f-0d9ff5816a89" />
 
 ## Autor
 **Sergio Luna**  
