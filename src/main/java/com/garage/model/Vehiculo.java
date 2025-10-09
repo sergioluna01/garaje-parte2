@@ -1,4 +1,4 @@
-package com.garaje.model;
+package com.garage.model;
 
 /**
  * Entidad que representa un vehículo en el garaje.
