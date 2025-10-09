@@ -1,73 +1,75 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>Gestión de Vehículos</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 30px; background: #f4f4f4; }
-        table { width: 100%; border-collapse: collapse; background: white; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #2e7d32; color: white; }
-        form { display: inline; }
-        input[type=text] { width: 100px; padding: 4px; margin: 2px; }
-        input[type=submit] { background-color: #2e7d32; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
-        input[type=submit]:hover { background-color: #1b5e20; }
-        h1 { color: #2e7d32; }
-        .nuevo { background: white; padding: 15px; margin-top: 20px; border-radius: 8px; }
-    </style>
 </head>
 <body>
-    <h1>🚗 Gestión de Vehículos</h1>
 
-    <c:if test="${not empty vehiculos}">
-        <table>
-            <tr>
-                <th>ID</th>
-                <th>Placa</th>
-                <th>Marca</th>
-                <th>Modelo</th>
-                <th>Color</th>
-                <th>Propietario</th>
-                <th>Acciones</th>
-            </tr>
-            <c:forEach var="v" items="${vehiculos}">
-                <tr>
-                    <form action="vehiculos" method="post">
-                        <input type="hidden" name="id" value="${v.id}">
-                        <td>${v.id}</td>
-                        <td><input type="text" name="placa" value="${v.placa}"></td>
-                        <td><input type="text" name="marca" value="${v.marca}"></td>
-                        <td><input type="text" name="modelo" value="${v.modelo}"></td>
-                        <td><input type="text" name="color" value="${v.color}"></td>
-                        <td><input type="text" name="propietario" value="${v.propietario}"></td>
-                        <td>
-                            <input type="hidden" name="accion" value="actualizar">
-                            <input type="submit" value="Editar">
-                        </form>
-                        <form action="vehiculos" method="post" style="display:inline;">
-                            <input type="hidden" name="accion" value="eliminar">
-                            <input type="hidden" name="id" value="${v.id}">
-                            <input type="submit" value="Eliminar">
-                        </form>
-                        </td>
-                </tr>
-            </c:forEach>
-        </table>
-    </c:if>
+<h2>Gestión de Vehículos</h2>
 
-    <div class="nuevo">
-        <h3>➕ Agregar Nuevo Vehículo</h3>
-        <form action="vehiculos" method="post">
-            <input type="hidden" name="accion" value="agregar">
-            <input type="text" name="placa" placeholder="Placa" required>
-            <input type="text" name="marca" placeholder="Marca" required>
-            <input type="text" name="modelo" placeholder="Modelo" required>
-            <input type="text" name="color" placeholder="Color" required>
-            <input type="text" name="propietario" placeholder="Propietario" required>
-            <input type="submit" value="Agregar">
-        </form>
-    </div>
+<!-- Mostrar mensajes de error -->
+<c:if test="${not empty error}">
+    <p style="color:red;">${error}</p>
+</c:if>
+
+<!-- Formulario para agregar vehículo -->
+<form action="vehiculos" method="post">
+    <input type="hidden" name="accion" value="agregar">
+    Placa: <input type="text" name="placa" required><br>
+    Marca: <input type="text" name="marca" required><br>
+    Modelo: <input type="text" name="modelo" required><br>
+    Color: <input type="text" name="color" required><br>
+    Propietario: <input type="text" name="propietario" required><br>
+    <button type="submit">Agregar</button>
+</form>
+
+<hr>
+
+<!-- Tabla de vehículos -->
+<table border="1" cellpadding="5">
+    <tr>
+        <th>ID</th>
+        <th>Placa</th>
+        <th>Marca</th>
+        <th>Modelo</th>
+        <th>Color</th>
+        <th>Propietario</th>
+        <th>Acciones</th>
+    </tr>
+    <c:forEach var="v" items="${vehiculos}">
+        <tr>
+            <td>${v.id}</td>
+            <td>${v.placa}</td>
+            <td>${v.marca}</td>
+            <td>${v.modelo}</td>
+            <td>${v.color}</td>
+            <td>${v.propietario}</td>
+            <td>
+                <!-- Formulario eliminar -->
+                <form action="vehiculos" method="post" style="display:inline;">
+                    <input type="hidden" name="accion" value="eliminar">
+                    <input type="hidden" name="id" value="${v.id}">
+                    <button type="submit">Eliminar</button>
+                </form>
+
+                <!-- Formulario actualizar -->
+                <form action="vehiculos" method="post" style="display:inline;">
+                    <input type="hidden" name="accion" value="actualizar">
+                    <input type="hidden" name="id" value="${v.id}">
+                    Placa: <input type="text" name="placa" value="${v.placa}">
+                    Marca: <input type="text" name="marca" value="${v.marca}">
+                    Modelo: <input type="text" name="modelo" value="${v.modelo}">
+                    Color: <input type="text" name="color" value="${v.color}">
+                    Propietario: <input type="text" name="propietario" value="${v.propietario}">
+                    <button type="submit">Actualizar</button>
+                </form>
+            </td>
+        </tr>
+    </c:forEach>
+</table>
+
 </body>
 </html>
