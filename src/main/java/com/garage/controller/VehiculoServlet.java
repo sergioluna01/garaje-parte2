@@ -5,86 +5,94 @@ import com.garage.model.Vehiculo;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 
 /**
  * Controlador web para la gestión de vehículos.
- * Recibe peticiones HTTP y las traduce en operaciones CRUD usando VehiculoFacade.
- * Muestra mensajes claros en caso de errores de negocio.
+ * Usa un solo JSP (vehiculos.jsp) para mostrar y manejar todas las operaciones.
  */
 @WebServlet("/vehiculos")
 public class VehiculoServlet extends HttpServlet {
 
-    private VehiculoFacade facade = new VehiculoFacade();
+    private final VehiculoFacade facade = new VehiculoFacade();
 
     /**
-     * Maneja las solicitudes GET (listar o buscar vehículos).
+     * Maneja solicitudes GET (listar vehículos).
      */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        try {
-            String accion = request.getParameter("accion");
 
-            if ("listar".equals(accion)) {
+        try {
+            // Permitir cargar lista aunque no venga "accion=listar"
+            String accion = request.getParameter("accion");
+            if (accion == null || accion.equals("listar")) {
                 List<Vehiculo> lista = facade.listar();
                 request.setAttribute("vehiculos", lista);
-                request.getRequestDispatcher("listarVehiculos.jsp").forward(request, response);
-
-            } else if ("buscar".equals(accion)) {
-                int id = Integer.parseInt(request.getParameter("id"));
-                Vehiculo v = facade.buscarPorId(id);
-                request.setAttribute("vehiculo", v);
-                request.getRequestDispatcher("detalleVehiculo.jsp").forward(request, response);
-
-            } else {
-                response.sendRedirect("index.jsp");
             }
+            request.getRequestDispatcher("vehiculos.jsp").forward(request, response);
 
         } catch (Exception e) {
-            request.setAttribute("error", "Ocurrió un error: " + e.getMessage());
-            request.getRequestDispatcher("error.jsp").forward(request, response);
+            request.setAttribute("error", "⚠️ Error al listar vehículos: " + e.getMessage());
+            request.getRequestDispatcher("vehiculos.jsp").forward(request, response);
         }
     }
 
     /**
-     * Maneja las solicitudes POST (crear, actualizar o eliminar vehículos).
+     * Maneja solicitudes POST (agregar, actualizar o eliminar vehículos).
      */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
         String accion = request.getParameter("accion");
 
         try {
             if ("agregar".equals(accion)) {
                 Vehiculo v = construirVehiculo(request);
                 facade.agregar(v);
-                response.sendRedirect("vehiculos?accion=listar");
 
             } else if ("actualizar".equals(accion)) {
                 Vehiculo v = construirVehiculo(request);
                 v.setId(Integer.parseInt(request.getParameter("id")));
                 facade.actualizar(v);
-                response.sendRedirect("vehiculos?accion=listar");
 
             } else if ("eliminar".equals(accion)) {
                 int id = Integer.parseInt(request.getParameter("id"));
                 facade.eliminar(id);
-                response.sendRedirect("vehiculos?accion=listar");
-
-            } else {
-                response.sendRedirect("index.jsp");
             }
 
+            // Redirige para listar todo nuevamente
+            response.sendRedirect("vehiculos");
+
         } catch (IllegalArgumentException ex) {
-            request.setAttribute("error", "Regla de negocio: " + ex.getMessage());
-            request.getRequestDispatcher("error.jsp").forward(request, response);
+            try {
+                List<Vehiculo> lista = facade.listar();
+                request.setAttribute("vehiculos", lista);
+            } catch (SQLException ignore) {}
+            request.setAttribute("error", "❌ Regla de negocio: " + ex.getMessage());
+            request.getRequestDispatcher("vehiculos.jsp").forward(request, response);
+
         } catch (SQLException ex) {
-            request.setAttribute("error", "Error de base de datos: " + ex.getMessage());
-            request.getRequestDispatcher("error.jsp").forward(request, response);
+            try {
+                List<Vehiculo> lista = facade.listar();
+                request.setAttribute("vehiculos", lista);
+            } catch (SQLException ignore) {}
+            request.setAttribute("error", "💾 Error de base de datos: " + ex.getMessage());
+            request.getRequestDispatcher("vehiculos.jsp").forward(request, response);
+
+        } catch (Exception ex) {
+            try {
+                List<Vehiculo> lista = facade.listar();
+                request.setAttribute("vehiculos", lista);
+            } catch (SQLException ignore) {}
+            request.setAttribute("error", "⚠️ Error inesperado: " + ex.getMessage());
+            request.getRequestDispatcher("vehiculos.jsp").forward(request, response);
         }
     }
 
@@ -101,4 +109,3 @@ public class VehiculoServlet extends HttpServlet {
         return v;
     }
 }
-
