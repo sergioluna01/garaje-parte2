@@ -7,48 +7,72 @@ import java.util.Arrays;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
-import jakarta.annotation.Resource;
+import javax.naming.Context;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
 import javax.sql.DataSource;
 
 /**
- * Fachada para operaciones sobre vehículos.
- * Aplica las reglas de negocio antes de acceder al DAO.
+ * Fachada para operaciones sobre vehículos. Aplica las reglas de negocio antes
+ * de acceder al DAO.
  */
 public class VehiculoFacade {
 
-    // 💡 Conexión administrada por GlassFish (pool JDBC)
-    @Resource(lookup = "jdbc/MySQLGaragePool")
     private DataSource dataSource;
 
-    /**
-     * Crea una conexión usando el pool configurado en GlassFish.
-     * @return conexión JDBC
-     * @throws SQLException si ocurre un error al conectar
-     */
+    public VehiculoFacade() {
+        try {
+            Context ctx = new InitialContext();
+            // ✅ Usa el nombre del recurso correcto configurado en GlassFish
+            dataSource = (DataSource) ctx.lookup("jdbc/garageDB");
+        } catch (NamingException e) {
+            e.printStackTrace();
+        }
+    }
+
     private Connection getConnection() throws SQLException {
+        if (dataSource == null) {
+            throw new SQLException("❌ No se pudo inicializar el DataSource (jdbc/garageDB).");
+        }
         return dataSource.getConnection();
     }
 
-    /** Lista todos los vehículos. */
+    /**
+     * Lista todos los vehículos.
+     *
+     * @return
+     * @throws java.sql.SQLException
+     */
     public List<Vehiculo> listar() throws SQLException {
-        try (Connection con = getConnection()) {
+        try ( Connection con = getConnection()) {
             VehiculoDAO dao = new VehiculoDAO(con);
             return dao.listar();
         }
     }
 
-    /** Busca un vehículo por id. */
+    /**
+     * Busca un vehículo por id.
+     *
+     * @param id
+     * @return
+     * @throws java.sql.SQLException
+     */
     public Vehiculo buscarPorId(int id) throws SQLException {
-        try (Connection con = getConnection()) {
+        try ( Connection con = getConnection()) {
             VehiculoDAO dao = new VehiculoDAO(con);
             return dao.buscarPorId(id);
         }
     }
 
-    /** Agrega un vehículo con validaciones de negocio. */
+    /**
+     * Agrega un vehículo con validaciones de negocio.
+     *
+     * @param v
+     * @throws java.sql.SQLException
+     */
     public void agregar(Vehiculo v) throws SQLException {
         validarVehiculo(v);
-        try (Connection con = getConnection()) {
+        try ( Connection con = getConnection()) {
             VehiculoDAO dao = new VehiculoDAO(con);
 
             // Validar placa duplicada
@@ -65,10 +89,15 @@ public class VehiculoFacade {
         }
     }
 
-    /** Actualiza los datos de un vehículo existente (solo si existe). */
+    /**
+     * Actualiza los datos de un vehículo existente (solo si existe).
+     *
+     * @param v
+     * @throws java.sql.SQLException
+     */
     public void actualizar(Vehiculo v) throws SQLException {
         validarVehiculo(v);
-        try (Connection con = getConnection()) {
+        try ( Connection con = getConnection()) {
             VehiculoDAO dao = new VehiculoDAO(con);
 
             Vehiculo existente = dao.buscarPorId(v.getId());
@@ -80,9 +109,15 @@ public class VehiculoFacade {
         }
     }
 
-    /** Elimina un vehículo por id (no permite eliminar si propietario = Administrador). */
+    /**
+     * Elimina un vehículo por id (no permite eliminar si propietario =
+     * Administrador).
+     *
+     * @param id
+     * @throws java.sql.SQLException
+     */
     public void eliminar(int id) throws SQLException {
-        try (Connection con = getConnection()) {
+        try ( Connection con = getConnection()) {
             VehiculoDAO dao = new VehiculoDAO(con);
             Vehiculo v = dao.buscarPorId(id);
 
@@ -98,7 +133,9 @@ public class VehiculoFacade {
         }
     }
 
-    /** Valida las reglas básicas de negocio para un vehículo. */
+    /**
+     * Valida las reglas básicas de negocio para un vehículo.
+     */
     private void validarVehiculo(Vehiculo v) {
         if (v.getPropietario() == null || v.getPropietario().trim().length() < 5) {
             throw new IllegalArgumentException("El propietario debe tener al menos 5 caracteres.");
@@ -134,4 +171,3 @@ public class VehiculoFacade {
         }
     }
 }
-
